@@ -386,13 +386,14 @@ function readCommonInfo(reader: BinaryReader, available: number, member: CastMem
 
     const dataStart = reader.tell();
 
-    // Item 0: script text (pascal string: first byte = length, then chars)
+    // Item 0: script text (pascal string: first byte = length, then chars).
+    // The length byte is only 8-bit (max 255); for longer scripts the chunk size is authoritative.
     if (itemCount >= 1 && offsets[1] > offsets[0]) {
       reader.seek(dataStart + offsets[0]);
-      const len = offsets[1] - offsets[0];
-      if (len > 1 && len < 100000) {
-        const strLen = reader.readUint8();
-        const actualLen = Math.min(strLen, len - 1);
+      const chunkLen = offsets[1] - offsets[0];
+      if (chunkLen > 1 && chunkLen < 100000) {
+        reader.readUint8(); // skip pascal length byte (insufficient for scripts > 255 chars)
+        const actualLen = chunkLen - 1; // rest of chunk is script text
         if (actualLen > 0) {
           member.scriptText = reader.readMacRomanString(actualLen);
         }

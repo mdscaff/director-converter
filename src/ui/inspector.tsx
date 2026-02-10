@@ -1,6 +1,11 @@
 import { CastMemberType, castMemberTypeName } from '../types/common.ts';
 import type { CastMember, BitmapCastMember, TextCastMember, SoundCastMember, ShapeCastMember, ScriptCastMember } from '../types/cast.ts';
 
+/** Normalize script text for display: classic Mac \r and Windows \r\n become \n so newlines render correctly. */
+function formatScriptText(raw: string): string {
+  return raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trimEnd();
+}
+
 interface InspectorProps {
   member: CastMember | null;
 }
@@ -32,7 +37,7 @@ export function Inspector({ member }: InspectorProps) {
         {member.scriptText && (
           <div class="inspector-section">
             <div class="inspector-section-title">Script</div>
-            <pre class="inspector-script">{member.scriptText}</pre>
+            <pre class="inspector-script">{formatScriptText(member.scriptText)}</pre>
           </div>
         )}
       </div>
